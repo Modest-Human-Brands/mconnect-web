@@ -49,7 +49,7 @@ async function finish() {
 
 <template>
   <OnboardingShell
-    :step="3"
+    :step="4"
     :title="account ? 'You\'re connected' : 'Nothing connected yet'"
     :subtitle="
       account

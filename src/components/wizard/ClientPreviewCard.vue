@@ -9,7 +9,6 @@ defineProps<{
   city: string
   stage: string
   project: string
-  role?: string
   value?: string
 }>()
 
@@ -26,10 +25,7 @@ const EMPTY = '-'
       <div class="min-w-0">
         <p class="truncate text-base font-medium text-white">{{ company || 'New client' }}</p>
         <p class="truncate text-xs text-muted">
-          {{
-            [[contact, role].filter(Boolean).join(', '), city].filter(Boolean).join(' · ') ||
-            'Contact'
-          }}
+          {{ [contact, city].filter(Boolean).join(' · ') || 'Contact' }}
         </p>
       </div>
     </div>

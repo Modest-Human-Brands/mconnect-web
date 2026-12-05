@@ -9,7 +9,9 @@ import UiAvatar from '@/components/ui/UiAvatar.vue'
 import UiButton from '@/components/ui/UiButton.vue'
 import UiChip from '@/components/ui/UiChip.vue'
 import { initialsOf, stageOf, timeAgo } from '@/domain/crm'
+import { printHtml } from '@/lib/print'
 import { useCrmStore } from '@/stores/crm'
+import { useEmailWizardStore } from '@/stores/emailWizard'
 import IconEye from '~icons/lucide/eye'
 import IconLink from '~icons/lucide/link'
 import IconMail from '~icons/lucide/mail'
@@ -17,6 +19,7 @@ import IconPhone from '~icons/lucide/phone'
 import IconVideo from '~icons/lucide/video'
 
 const crm = useCrmStore()
+const composer = useEmailWizardStore()
 const route = useRoute()
 const router = useRouter()
 
@@ -62,13 +65,12 @@ watch(
 
 const ICONS = { open: IconEye, click: IconLink, trap: IconLink } as const
 
-function download(message: EmailMessage) {
-  const url = URL.createObjectURL(new Blob([message.contentHtml], { type: 'text/html' }))
-  const link = document.createElement('a')
-  link.href = url
-  link.download = `${message.subject || 'email'}.html`
-  link.click()
-  URL.revokeObjectURL(url)
+/** Starts an email to this sender, with the matching client attached when there is one. */
+async function reply(message: EmailMessage) {
+  composer.reset()
+  composer.toEmail = message.senderEmail
+  composer.toContactId = contact.value?.id ?? null
+  await router.push('/email/new/template')
 }
 </script>
 
@@ -127,14 +129,14 @@ function download(message: EmailMessage) {
               />
               <UiAvatar v-else :label="initialsOf(item.senderName)[0] ?? '?'" size="md" />
               <span class="flex min-w-0 flex-1 flex-col">
-                <span class="flex items-baseline justify-between gap-2">
-                  <span class="truncate text-sm font-medium text-white">{{ item.senderName }}</span>
-                  <span class="shrink-0 text-xs text-muted">{{ timeAgo(item.date) }}</span>
-                </span>
+                <span class="truncate text-sm font-medium text-white">{{ item.senderName }}</span>
                 <span class="truncate text-xs text-body">{{ item.subject }}</span>
                 <span class="truncate text-xs text-muted">{{ item.preview }}</span>
               </span>
-              <UiChip class="self-center">Mail</UiChip>
+              <span class="flex shrink-0 flex-col items-end gap-1">
+                <span class="text-xs text-muted">{{ timeAgo(item.date) }}</span>
+                <UiChip>Mail</UiChip>
+              </span>
             </RouterLink>
           </li>
         </ul>
@@ -165,22 +167,20 @@ function download(message: EmailMessage) {
           <p class="text-xs text-muted">{{ timeAgo(selected.date) }}</p>
         </header>
 
+        <EmailFrame :html="selected.contentHtml" class="h-180 shrink-0" />
+
         <div class="flex flex-wrap gap-2">
-          <UiButton variant="secondary" size="sm" @click="router.push('/email/new/template')">
-            Reply
-          </UiButton>
+          <UiButton variant="secondary" size="sm" @click="reply(selected)"> Reply </UiButton>
           <UiButton variant="secondary" size="sm" @click="router.push('/meeting/new/type')">
             Start meeting
           </UiButton>
           <UiButton variant="secondary" size="sm" @click="router.push('/clients')">
             View in Clients
           </UiButton>
-          <UiButton variant="secondary" size="sm" @click="download(selected)">
-            Download HTML
+          <UiButton variant="secondary" size="sm" @click="printHtml(selected.contentHtml)">
+            Download PDF
           </UiButton>
         </div>
-
-        <EmailFrame :html="selected.contentHtml" class="h-180" />
       </section>
 
       <aside

@@ -9,6 +9,9 @@ import UiField from '@/components/ui/UiField.vue'
 import { useAccountsStore } from '@/stores/accounts'
 import { useCrmStore } from '@/stores/crm'
 import { EMAIL_STEPS, useEmailWizardStore } from '@/stores/emailWizard'
+import IconMail from '~icons/lucide/mail'
+import IconSend from '~icons/lucide/send'
+import IconUser from '~icons/lucide/user'
 
 const router = useRouter()
 const wizard = useEmailWizardStore()
@@ -80,18 +83,29 @@ async function send() {
     exit-to="/inbox"
     :on-cancel="wizard.reset"
   >
-    <section class="flex flex-col gap-3">
-      <h2 class="text-xs text-muted">Send to</h2>
+    <section class="flex flex-col">
+      <h2 class="pb-2 text-xs text-muted">Send to</h2>
       <UiField
         v-if="accounts.length > 1"
+        row
+        :icon="IconSend"
         :model-value="fromAccount ?? ''"
         label="Send from"
         :options="accounts.map((a) => a.address)"
         @update:model-value="pickAccount"
       />
-      <UiField :model-value="picked" label="Client" :options="options" @update:model-value="pick" />
+      <UiField
+        row
+        :icon="IconUser"
+        :model-value="picked"
+        label="Client"
+        :options="options"
+        @update:model-value="pick"
+      />
       <UiField
         v-model="wizard.toEmail"
+        row
+        :icon="IconMail"
         label="Email address"
         type="email"
         placeholder="client@company.com"

@@ -21,8 +21,7 @@ function emptyForm() {
   return {
     company: '',
     contact: '',
-    // Role and deal value are shown in the design but the API cannot store them yet.
-    role: 'Founder',
+    // Deal value is in the design but the API cannot store it yet.
     value: '',
     email: '',
     phone: '',

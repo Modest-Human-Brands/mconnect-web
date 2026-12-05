@@ -1,9 +1,21 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, type Component } from 'vue'
 
 import UiButton from '@/components/ui/UiButton.vue'
 import UiField from '@/components/ui/UiField.vue'
 import { createEmptyArrayItem, formatKeyToLabel, type TransformedField } from '@/lib/transform'
+import IconBuilding from '~icons/lucide/building-2'
+import IconCalendar from '~icons/lucide/calendar'
+import IconFolder from '~icons/lucide/folder'
+import IconHash from '~icons/lucide/hash'
+import IconRupee from '~icons/lucide/indian-rupee'
+import IconLink from '~icons/lucide/link'
+import IconMail from '~icons/lucide/mail'
+import IconMapPin from '~icons/lucide/map-pin'
+import IconPhone from '~icons/lucide/phone'
+import IconTag from '~icons/lucide/tag'
+import IconText from '~icons/lucide/type'
+import IconUser from '~icons/lucide/user'
 
 const props = defineProps<{ fields: TransformedField[] }>()
 const form = defineModel<Record<string, unknown>>({ required: true })
@@ -20,10 +32,25 @@ const groups = computed(() => {
 
 const LONG_TEXT = /message|description|body|note|summary/i
 
-function isWide(field: TransformedField): boolean {
-  return (
-    field.type === 'array<object>' || field.type === 'array<string>' || LONG_TEXT.test(field.path)
-  )
+const ICON_BY_NAME: [RegExp, Component][] = [
+  [/email/i, IconMail],
+  [/phone/i, IconPhone],
+  [/url|link|quotation/i, IconLink],
+  [/amount|rate|price|total|tax|cost|fee/i, IconRupee],
+  [/address|city|place/i, IconMapPin],
+  [/company|organi[sz]ation|business/i, IconBuilding],
+  [/client|name|recipient/i, IconUser],
+  [/project/i, IconFolder],
+  [/date/i, IconCalendar],
+  [/number|nr$|\.id$/i, IconHash],
+]
+
+function iconFor(path: string, type: string): Component {
+  if (type === 'date') return IconCalendar
+  const match = ICON_BY_NAME.find(([pattern]) => pattern.test(path))
+  if (match) return match[1]
+  if (type === 'enum') return IconTag
+  return type === 'number' || type === 'integer' ? IconHash : IconText
 }
 
 function text(path: string): string {
@@ -66,33 +93,36 @@ function setString(path: string, index: number, value: string) {
 
 <template>
   <div class="flex flex-col gap-5">
-    <section v-for="group in groups" :key="group.name" class="flex flex-col gap-3">
-      <h2 class="text-xs text-muted">{{ group.name }}</h2>
-      <div class="grid grid-cols-6 gap-3">
+    <section v-for="group in groups" :key="group.name" class="flex flex-col">
+      <h2 class="pb-2 text-xs text-muted">{{ group.name }}</h2>
+      <div class="flex flex-col">
         <template v-for="field in group.fields" :key="field.path">
-          <div :class="isWide(field) ? 'col-span-6' : 'col-span-6 sm:col-span-3 xl:col-span-2'">
+          <div>
             <UiField
               v-if="field.type === 'enum'"
+              row
+              :icon="iconFor(field.path, field.type)"
               :model-value="text(field.path)"
               :label="field.label"
               :options="field.options?.map((o) => o.value) ?? []"
+              placeholder="Select"
               @update:model-value="set(field.path, $event)"
             />
 
             <label
               v-else-if="field.type === 'boolean'"
-              class="flex h-9.5 items-center gap-2 text-sm font-medium text-body"
+              class="flex h-10 items-center gap-2 border-b border-white/10 text-sm text-muted"
             >
+              <span class="w-42 shrink-0">{{ field.label }}</span>
               <input
                 type="checkbox"
                 class="size-4 accent-primary"
                 :checked="Boolean(form[field.path])"
                 @change="form[field.path] = ($event.target as HTMLInputElement).checked"
               />
-              {{ field.label }}
             </label>
 
-            <div v-else-if="field.type === 'array<object>'" class="flex flex-col gap-3">
+            <div v-else-if="field.type === 'array<object>'" class="flex flex-col gap-3 py-3">
               <div class="flex items-center justify-between">
                 <span class="text-sm font-medium text-body">{{ field.label }}</span>
                 <UiButton variant="secondary" size="sm" @click="addRow(field)">Add item</UiButton>
@@ -118,16 +148,18 @@ function setString(path: string, index: number, value: string) {
                     Remove
                   </button>
                 </div>
-                <div class="grid grid-cols-2 gap-3">
+                <div class="flex flex-col">
                   <UiField
                     v-for="(subType, subKey) in field.schemaBlueprint"
                     :key="String(subKey)"
+                    row
+                    :icon="iconFor(String(subKey), String(subType))"
                     :model-value="(item[String(subKey)] as string | number) ?? ''"
                     :label="formatKeyToLabel(String(subKey))"
+                    placeholder="Empty"
                     :type="subType === 'number' || subType === 'integer' ? 'number' : 'text'"
                     :multiline="LONG_TEXT.test(String(subKey))"
                     :rows="2"
-                    :class="LONG_TEXT.test(String(subKey)) ? 'col-span-2' : ''"
                     @update:model-value="
                       item[String(subKey)] =
                         subType === 'number' || subType === 'integer' ? Number($event) : $event
@@ -137,7 +169,7 @@ function setString(path: string, index: number, value: string) {
               </div>
             </div>
 
-            <div v-else-if="field.type === 'array<string>'" class="flex flex-col gap-2">
+            <div v-else-if="field.type === 'array<string>'" class="flex flex-col gap-2 py-3">
               <div class="flex items-center justify-between">
                 <span class="text-sm font-medium text-body">{{ field.label }}</span>
                 <UiButton
@@ -151,6 +183,7 @@ function setString(path: string, index: number, value: string) {
               <UiField
                 v-for="(value, index) in strings(field.path)"
                 :key="index"
+                row
                 :model-value="value"
                 :label="`${field.label} ${index + 1}`"
                 @update:model-value="setString(field.path, index, String($event))"
@@ -159,16 +192,22 @@ function setString(path: string, index: number, value: string) {
 
             <UiField
               v-else-if="field.type === 'number' || field.type === 'integer'"
+              row
+              :icon="iconFor(field.path, field.type)"
               :model-value="text(field.path)"
               :label="field.label"
+              placeholder="Empty"
               type="number"
               @update:model-value="setNumber(field.path, $event)"
             />
 
             <UiField
               v-else
+              row
+              :icon="iconFor(field.path, field.type)"
               :model-value="text(field.path)"
               :label="field.label"
+              placeholder="Empty"
               :type="field.type === 'date' ? 'date' : 'text'"
               :multiline="LONG_TEXT.test(field.path)"
               :rows="3"

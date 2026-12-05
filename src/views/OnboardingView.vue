@@ -54,7 +54,7 @@ async function skip() {
 
 <template>
   <OnboardingShell
-    :step="1"
+    :step="2"
     title="Connect your accounts"
     subtitle="Bring in your email, call history and meetings so every client conversation lives in one timeline."
   >

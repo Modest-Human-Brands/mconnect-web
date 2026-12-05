@@ -6,6 +6,10 @@ import OnboardingShell from '@/components/onboarding/OnboardingShell.vue'
 import UiButton from '@/components/ui/UiButton.vue'
 import UiField from '@/components/ui/UiField.vue'
 import { useAccountsStore } from '@/stores/accounts'
+import IconHash from '~icons/lucide/hash'
+import IconKey from '~icons/lucide/key-round'
+import IconServer from '~icons/lucide/server'
+import IconUser from '~icons/lucide/user'
 
 type Provider = 'google' | 'microsoft' | 'imap'
 
@@ -78,7 +82,7 @@ async function submit() {
 
 <template>
   <OnboardingShell
-    :step="2"
+    :step="3"
     title="Set up your email"
     subtitle="Enter your mail server details. Google and Microsoft accounts use secure sign-in instead of a password."
   >
@@ -103,50 +107,70 @@ async function submit() {
 
     <template v-if="tab === 'imap'">
       <form class="flex flex-col gap-5" @submit.prevent="submit">
-        <section class="flex flex-col gap-3">
-          <h2 class="eyebrow">Incoming mail (IMAP)</h2>
-          <div class="grid grid-cols-[1fr_6rem_10rem] gap-3">
-            <UiField v-model="form.imapHost" label="IMAP server" placeholder="imap.example.com" />
-            <UiField
-              :model-value="form.imapPort"
-              label="Port"
-              type="number"
-              @update:model-value="form.imapPort = Number($event)"
-            />
-            <UiField
-              :model-value="form.imapSecurity"
-              label="Security"
-              :options="SECURITY"
-              @update:model-value="form.imapSecurity = asSecurity($event)"
-            />
-          </div>
+        <section class="flex flex-col gap-1">
+          <h2 class="eyebrow pb-1">Incoming mail (IMAP)</h2>
+          <UiField
+            v-model="form.imapHost"
+            row
+            :icon="IconServer"
+            label="IMAP server"
+            placeholder="imap.example.com"
+          />
+          <UiField
+            :model-value="form.imapPort"
+            row
+            :icon="IconHash"
+            label="Port"
+            type="number"
+            @update:model-value="form.imapPort = Number($event)"
+          />
+          <UiField
+            :model-value="form.imapSecurity"
+            row
+            :icon="IconKey"
+            label="Security"
+            :options="SECURITY"
+            @update:model-value="form.imapSecurity = asSecurity($event)"
+          />
         </section>
 
-        <section class="flex flex-col gap-3">
-          <h2 class="eyebrow">Outgoing mail (SMTP)</h2>
-          <div class="grid grid-cols-[1fr_6rem_10rem] gap-3">
-            <UiField v-model="form.smtpHost" label="SMTP server" placeholder="smtp.example.com" />
-            <UiField
-              :model-value="form.smtpPort"
-              label="Port"
-              type="number"
-              @update:model-value="form.smtpPort = Number($event)"
-            />
-            <UiField
-              :model-value="form.smtpSecurity"
-              label="Security"
-              :options="SECURITY"
-              @update:model-value="form.smtpSecurity = asSecurity($event)"
-            />
-          </div>
+        <section class="flex flex-col gap-1">
+          <h2 class="eyebrow pb-1">Outgoing mail (SMTP)</h2>
+          <UiField
+            v-model="form.smtpHost"
+            row
+            :icon="IconServer"
+            label="SMTP server"
+            placeholder="smtp.example.com"
+          />
+          <UiField
+            :model-value="form.smtpPort"
+            row
+            :icon="IconHash"
+            label="Port"
+            type="number"
+            @update:model-value="form.smtpPort = Number($event)"
+          />
+          <UiField
+            :model-value="form.smtpSecurity"
+            row
+            :icon="IconKey"
+            label="Security"
+            :options="SECURITY"
+            @update:model-value="form.smtpSecurity = asSecurity($event)"
+          />
         </section>
 
-        <section class="flex flex-col gap-3">
-          <h2 class="eyebrow">Sign in</h2>
-          <div class="grid grid-cols-2 gap-3">
-            <UiField v-model="form.user" label="Username" placeholder="you@example.com" />
-            <UiField v-model="form.pass" label="App password" type="password" />
-          </div>
+        <section class="flex flex-col gap-1">
+          <h2 class="eyebrow pb-1">Sign in</h2>
+          <UiField
+            v-model="form.user"
+            row
+            :icon="IconUser"
+            label="Username"
+            placeholder="you@example.com"
+          />
+          <UiField v-model="form.pass" row :icon="IconKey" label="App password" type="password" />
         </section>
 
         <p class="rounded-lg border border-dashed border-line p-4 text-xs text-muted">

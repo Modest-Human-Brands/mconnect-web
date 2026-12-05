@@ -2,7 +2,6 @@
 import { useRouter } from 'vue-router'
 
 import BrandMark from '@/components/ui/BrandMark.vue'
-import UiButton from '@/components/ui/UiButton.vue'
 import UiStepper from '@/components/ui/UiStepper.vue'
 
 const props = defineProps<{
@@ -31,16 +30,13 @@ async function cancel() {
     <section class="flex w-1/2 max-w-160 min-w-0 shrink-0 flex-col gap-6 px-8 py-6">
       <header class="flex items-center justify-between">
         <BrandMark />
-        <div class="flex items-center gap-3">
-          <UiButton variant="pill" size="sm">Save draft</UiButton>
-          <button
-            type="button"
-            class="text-sm text-muted outline-none hover:text-white focus-visible:shadow-focus-ring"
-            @click="cancel"
-          >
-            Cancel
-          </button>
-        </div>
+        <button
+          type="button"
+          class="text-sm text-muted outline-none hover:text-white focus-visible:shadow-focus-ring"
+          @click="cancel"
+        >
+          Cancel
+        </button>
       </header>
 
       <UiStepper :steps="steps.map((s) => s.label)" :current="step" />

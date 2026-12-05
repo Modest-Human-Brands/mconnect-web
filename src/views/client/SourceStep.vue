@@ -30,7 +30,7 @@ const SOURCES: {
   {
     key: 'manual',
     title: 'Add manually',
-    description: 'Enter the client yourself',
+    description: 'Enter the client and the first deal yourself',
     icon: IconPlus,
   },
   {
