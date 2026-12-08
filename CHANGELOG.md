@@ -1,5 +1,25 @@
 # Changelog
 
+## v0.0.9
+
+[compare changes](https://github.com/Modest-Human-Brands/mconnect-web/compare/v0.0.8...v0.0.9)
+
+### 🚀 Enhancements
+
+- Setup screen to connect to MConnect, send key, org and user headers ([ef70b30](https://github.com/Modest-Human-Brands/mconnect-web/commit/ef70b30))
+- Enhance form components with icons and improve layout for better user experience ([2a1ada3](https://github.com/Modest-Human-Brands/mconnect-web/commit/2a1ada3))
+- Update dependencies and refactor API client ([07c9d1b](https://github.com/Modest-Human-Brands/mconnect-web/commit/07c9d1b))
+- Validate user ID format in access form schema ([3f5d808](https://github.com/Modest-Human-Brands/mconnect-web/commit/3f5d808))
+- Enhance organization management and user profile handling ([c9d98ce](https://github.com/Modest-Human-Brands/mconnect-web/commit/c9d98ce))
+
+### 🏡 Chore
+
+- Update dependencies and devDependencies in package.json ([556fa60](https://github.com/Modest-Human-Brands/mconnect-web/commit/556fa60))
+
+### ❤️ Contributors
+
+- Shirsendu Bairagi ([@shba007](https://github.com/shba007))
+
 ## v0.0.8
 
 [compare changes](https://github.com/Modest-Human-Brands/mconnect-web/compare/v0.0.7...v0.0.8)
