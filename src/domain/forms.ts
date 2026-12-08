@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-/** A user id is a Notion page id: 32 hex characters, dashes optional. */
+/** The organization ID and the member ID are Notion page IDs: 32 hex characters, dashes optional. */
 export function isNotionPageId(value: string): boolean {
   return /^[\da-f]{32}$/i.test(value.trim().replaceAll('-', ''))
 }
@@ -8,10 +8,13 @@ export function isNotionPageId(value: string): boolean {
 const required = (message: string) => z.string().refine((value) => value.trim() !== '', message)
 
 export const accessFormSchema = z.object({
-  organizationId: required('Enter your organization ID'),
-  userId: required('Enter your user ID').refine(
+  organizationId: required('Enter your organization ID').refine(
     isNotionPageId,
-    'Enter a valid user ID: 32 characters, dashes optional',
+    'Enter a valid organization ID: 32 characters, dashes optional',
+  ),
+  userId: required('Enter your member ID').refine(
+    isNotionPageId,
+    'Enter a valid member ID: 32 characters, dashes optional',
   ),
   apiKey: required('Enter your API key'),
 })

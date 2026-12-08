@@ -49,11 +49,17 @@ describe('verifyAccess', () => {
   const entered = { apiKey: 'typed-key', organizationId: 'typed-org', userId: 'typed-user' }
 
   it('checks the details that were typed, not the saved ones', async () => {
-    const fetchSpy = vi.fn<typeof fetch>().mockImplementation(async () => ok([]))
+    const profile = {
+      organization: { id: 'typed-org', slug: 'acme' },
+      member: { id: 'typed-user', userId: null, name: 'Ada', role: null },
+      role: 'team',
+    }
+    const fetchSpy = vi.fn<typeof fetch>().mockImplementation(async () => ok(profile))
     vi.stubGlobal('fetch', fetchSpy)
 
-    await expect(verifyAccess(entered)).resolves.toBeUndefined()
+    await expect(verifyAccess(entered)).resolves.toEqual(profile)
 
+    expect(fetchSpy.mock.calls[0]?.[0] as string).toMatch(/\/api\/access$/)
     expect(headersOf(fetchSpy.mock.calls[0]?.[1])).toEqual({
       'x-api-key': 'typed-key',
       'x-org-id': 'typed-org',

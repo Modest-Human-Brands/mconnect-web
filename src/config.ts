@@ -49,6 +49,8 @@ export function readConfig(
 }
 
 const STORAGE_KEY = 'mconnect.access'
+/** The organizations this browser has connected to, for the top bar's switcher. */
+export const ORGANIZATIONS_KEY = 'mconnect.organizations'
 
 /** Credentials typed into the Setup screen; they stay in this browser only. */
 function readStored(): RuntimeConfig {
@@ -65,9 +67,13 @@ function readStored(): RuntimeConfig {
   }
 }
 
+// Details saved on the Setup screen (or picked in the organization switcher) win over runtime and build values.
 export const config = readConfig(
-  typeof window === 'undefined' ? undefined : window.__MCONNECT_CONFIG__,
-  { ...buildConfig(), ...definedOnly(readStored()) },
+  {
+    ...(typeof window === 'undefined' ? undefined : window.__MCONNECT_CONFIG__),
+    ...definedOnly(readStored()),
+  },
+  buildConfig(),
 )
 
 function definedOnly(values: RuntimeConfig): RuntimeConfig {

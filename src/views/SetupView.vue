@@ -1,22 +1,28 @@
 <script setup lang="ts">
+import BrandMark from '@/components/ui/BrandMark.vue'
 import { Form, useForm } from 'notform'
 import { computed, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import IconHash from '~icons/lucide/hash'
 import IconKey from '~icons/lucide/key-round'
 import IconUser from '~icons/lucide/user'
 
 import { verifyAccess } from '@/api/accounts'
-import { config, saveAccess } from '@/config'
+import { config, ORGANIZATIONS_KEY, saveAccess } from '@/config'
 import { accessFormSchema } from '@/domain/forms'
+import { fromProfile, rememberOrganization } from '@/domain/organizations'
 
 const router = useRouter()
+const route = useRoute()
+
+/** "Add organization" opens the form empty, keeping only the API key, and offers a way back. */
+const adding = route.query.add === '1'
 
 const form = useForm({
   schema: accessFormSchema,
   initialValues: {
-    organizationId: config.organizationId ?? '',
-    userId: config.userId ?? '',
+    organizationId: adding ? '' : (config.organizationId ?? ''),
+    userId: adding ? '' : (config.userId ?? ''),
     apiKey: config.apiKey ?? '',
   },
 })
@@ -28,14 +34,14 @@ const fields = [
     key: 'organizationId',
     label: 'Organization ID',
     icon: IconHash,
-    placeholder: 'modest-human-brands',
+    placeholder: 'Your organization ID',
     autocomplete: 'organization',
   },
   {
     key: 'userId',
-    label: 'User ID',
+    label: 'Member ID',
     icon: IconUser,
-    placeholder: 'Your user id',
+    placeholder: 'Your member ID',
     autocomplete: 'username',
   },
   {
@@ -72,9 +78,11 @@ async function connect() {
   }
   busy.value = true
   try {
-    await verifyAccess(access)
+    const profile = await verifyAccess(access)
     saveAccess(access)
-    await router.push('/')
+    rememberOrganization(ORGANIZATIONS_KEY, fromProfile(access, profile))
+    // A full load, so no store keeps data from the organization used before.
+    window.location.assign(router.resolve('/').href)
   } catch (error) {
     serverError.value =
       error instanceof Error ? error.message : 'Could not reach MConnect. Try again in a moment.'
@@ -93,15 +101,7 @@ async function connect() {
       novalidate
       @submit.prevent="connect"
     >
-      <div class="flex items-center gap-2 text-sm font-medium text-white">
-        <span
-          class="grid size-6 place-items-center rounded bg-white text-xs font-bold text-canvas"
-          aria-hidden="true"
-        >
-          M
-        </span>
-        MConnect
-      </div>
+      <BrandMark />
 
       <h1 id="connect-title" class="text-lg font-medium text-white">Connect to MConnect</h1>
       <p class="text-sm text-muted">
@@ -141,6 +141,14 @@ async function connect() {
         class="h-10 w-full cursor-pointer rounded-md bg-white text-sm font-medium text-canvas disabled:cursor-not-allowed disabled:bg-overlay disabled:text-muted"
       >
         {{ busy ? 'Checking…' : 'Continue' }}
+      </button>
+      <button
+        v-if="adding"
+        type="button"
+        class="-mt-3 w-full cursor-pointer text-center text-sm text-muted hover:text-white"
+        @click="router.push('/')"
+      >
+        Cancel
       </button>
     </Form>
   </main>

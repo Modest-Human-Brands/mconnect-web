@@ -3,22 +3,45 @@ import { computed, ref } from 'vue'
 import { onClickOutside } from '@vueuse/core'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
+import MemberAvatar from '@/components/layout/MemberAvatar.vue'
+import OrgSwitcher from '@/components/layout/OrgSwitcher.vue'
 import BrandMark from '@/components/ui/BrandMark.vue'
 import UiAvatar from '@/components/ui/UiAvatar.vue'
 import UiButton from '@/components/ui/UiButton.vue'
 import { initialsOf, timeAgo } from '@/domain/crm'
+import { useCurrentProfile } from '@/composables/useCurrentProfile'
+import { config, ORGANIZATIONS_KEY, saveAccess } from '@/config'
+import type { SavedOrganization } from '@/domain/organizations'
 import { useCrmStore } from '@/stores/crm'
 
 const route = useRoute()
 const router = useRouter()
 const crm = useCrmStore()
 
+const profile = useCurrentProfile()
+
+/** A full load, so every store and cache starts again for the chosen organization. */
+function switchTo(entry: SavedOrganization) {
+  saveAccess(entry)
+  window.location.assign(router.resolve('/').href)
+}
+
+function addOrganization() {
+  void router.push({ path: '/setup', query: { add: '1' } })
+}
+
 const query = ref('')
 const open = ref(false)
 const root = ref<HTMLElement | null>(null)
 onClickOutside(root, () => (open.value = false))
 
-const section = computed(() => (route.path.startsWith('/clients') ? 'clients' : 'inbox'))
+const section = computed(() =>
+  route.path.startsWith('/inbox')
+    ? 'inbox'
+    : route.path.startsWith('/analytics')
+      ? 'analytics'
+      : 'clients',
+)
 
 const term = computed(() => query.value.trim().toLowerCase())
 const clientHits = computed(() =>
@@ -54,10 +77,20 @@ async function go(path: string) {
 </script>
 
 <template>
-  <header class="flex h-17 shrink-0 items-center justify-between gap-6 px-8">
-    <RouterLink to="/" class="shrink-0 outline-none focus-visible:shadow-focus-ring">
-      <BrandMark />
-    </RouterLink>
+  <header class="flex shrink-0 items-center justify-between gap-6 px-8 py-4">
+    <div class="flex shrink-0 items-center gap-2">
+      <RouterLink to="/" class="outline-none focus-visible:shadow-focus-ring">
+        <BrandMark />
+      </RouterLink>
+      <span class="text-muted" aria-hidden="true">/</span>
+      <OrgSwitcher
+        :storage-key="ORGANIZATIONS_KEY"
+        :current="config"
+        :profile="profile"
+        @switch="switchTo"
+        @add="addOrganization"
+      />
+    </div>
 
     <div class="flex min-w-0 flex-1 items-center justify-center gap-8">
       <div ref="root" class="relative w-80 max-w-full">
@@ -141,16 +174,19 @@ async function go(path: string) {
     </div>
 
     <div class="flex shrink-0 items-center gap-3">
-      <template v-if="section === 'clients'">
-        <UiButton variant="secondary" @click="router.push('/clients/new/source')">Import</UiButton>
-        <UiButton @click="router.push('/clients/new/source')">New client</UiButton>
-      </template>
-      <template v-else>
-        <UiButton variant="secondary" @click="router.push('/clients/new/source')">
-          New client
-        </UiButton>
-        <UiButton @click="router.push('/email/new/template')">New email</UiButton>
-      </template>
+      <UiButton
+        v-if="section === 'clients'"
+        variant="secondary"
+        @click="router.push('/clients/new/source')"
+      >
+        Import
+      </UiButton>
+      <UiButton variant="secondary" @click="router.push('/analytics')">Analytics</UiButton>
+      <UiButton v-if="section === 'inbox'" @click="router.push('/email/new/template')">
+        New email
+      </UiButton>
+      <UiButton v-else @click="router.push('/clients/new/source')">New client</UiButton>
+      <MemberAvatar :name="profile?.member.name" />
     </div>
   </header>
 </template>

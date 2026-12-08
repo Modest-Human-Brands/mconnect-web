@@ -2,6 +2,14 @@ import { FetchError, type FetchOptions } from 'ofetch'
 import { api, ApiError, request, toApiError } from '@/api/client'
 import { authHeaders, type Access } from '@/api/mconnect'
 
+/** Who the API says is calling: the answer of `GET /api/access`, the same in every service. */
+export interface Profile {
+  organization: { id: string; slug: string }
+  /** The Organization Member; `userId` is the Notion User page it links to. */
+  member: { id: string; userId: string | null; name: string | null; role: string | null }
+  role: 'client' | 'team'
+}
+
 export type EmailProvider = 'google' | 'microsoft' | 'imap'
 
 export interface EmailAccount {
@@ -31,13 +39,13 @@ function call<T>(path: string, options: FetchOptions<'json'>, fallback: string):
 }
 
 /**
- * Checks a key and organization against the API before they are saved. Uses the values passed in,
+ * Checks the details against `GET /api/access` before they are saved. Uses the values passed in,
  * not the saved config, and fails with a message fit to show under the form.
  */
-export async function verifyAccess(access: Access) {
+export async function verifyAccess(access: Access): Promise<Profile> {
   const headers = authHeaders(access)
   try {
-    await api(ACCOUNTS, { headers })
+    return await api<Profile>('/access', { headers })
   } catch (error) {
     if (!(error instanceof FetchError)) throw error
     if (!error.response) {

@@ -8,7 +8,7 @@ withDefaults(defineProps<{ size?: 'md' | 'lg'; name?: string }>(), {
 <template>
   <span class="inline-flex items-center gap-2">
     <span
-      class="flex items-center justify-center rounded-sm bg-white font-medium text-canvas"
+      class="flex items-center justify-center rounded-sm bg-white font-semibold text-canvas"
       :class="size === 'lg' ? 'size-8 text-base' : 'size-6 text-xs'"
       aria-hidden="true"
     >

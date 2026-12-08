@@ -29,7 +29,7 @@ export interface Access {
 
 export function authHeaders(access: Access = config): Record<string, string> {
   if (!access.apiKey || !access.organizationId || !access.userId) {
-    throw new ApiError('Add your organization ID, user ID and API key in Setup first.', 400)
+    throw new ApiError('Add your organization ID, member ID and API key in Setup first.', 400)
   }
   return {
     'x-api-key': access.apiKey,

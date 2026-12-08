@@ -16,6 +16,7 @@ const router = createRouter({
     { path: '/onboarding/done', component: () => import('@/views/onboarding/DoneStep.vue') },
     { path: '/clients', component: () => import('@/views/ClientsView.vue') },
     { path: '/inbox/:id?', component: () => import('@/views/InboxView.vue') },
+    { path: '/analytics', component: () => import('@/views/AnalyticsView.vue') },
 
     {
       path: EMAIL_STEPS[0].path,
