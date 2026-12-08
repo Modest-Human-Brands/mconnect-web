@@ -49,7 +49,10 @@ describe('fetchContacts', () => {
   it('surfaces the server message on failure', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn<typeof fetch>().mockResolvedValue(respond({ statusMessage: 'Boom' }, { status: 500 })),
+      // A fresh Response per call: ofetch retries a failed GET once.
+      vi
+        .fn<typeof fetch>()
+        .mockImplementation(async () => respond({ statusMessage: 'Boom' }, { status: 500 })),
     )
 
     await expect(fetchContacts()).rejects.toMatchObject({ message: 'Boom', status: 500 })

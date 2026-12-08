@@ -1,46 +1,83 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { Form, useForm } from 'notform'
+import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import IconHash from '~icons/lucide/hash'
+import IconKey from '~icons/lucide/key-round'
+import IconUser from '~icons/lucide/user'
 
 import { verifyAccess } from '@/api/accounts'
-import BrandMark from '@/components/ui/BrandMark.vue'
-import UiButton from '@/components/ui/UiButton.vue'
-import UiField from '@/components/ui/UiField.vue'
 import { config, saveAccess } from '@/config'
+import { accessFormSchema } from '@/domain/forms'
 
 const router = useRouter()
 
-const organizationId = ref(config.organizationId)
-const userId = ref(config.userId)
-const apiKey = ref(config.apiKey)
-const errors = ref<{ organizationId?: string; userId?: string; apiKey?: string }>({})
-const failure = ref('')
+const form = useForm({
+  schema: accessFormSchema,
+  initialValues: {
+    organizationId: config.organizationId ?? '',
+    userId: config.userId ?? '',
+    apiKey: config.apiKey ?? '',
+  },
+})
 const busy = ref(false)
+const serverError = ref('')
 
-async function submit() {
-  failure.value = ''
-  errors.value = {
-    organizationId: organizationId.value.trim() ? undefined : 'Enter your organization ID.',
-    userId: userId.value.trim() ? undefined : 'Enter your user ID.',
-    apiKey: apiKey.value.trim() ? undefined : 'Enter your API key.',
+const fields = [
+  {
+    key: 'organizationId',
+    label: 'Organization ID',
+    icon: IconHash,
+    placeholder: 'modest-human-brands',
+    autocomplete: 'organization',
+  },
+  {
+    key: 'userId',
+    label: 'User ID',
+    icon: IconUser,
+    placeholder: 'Your user id',
+    autocomplete: 'username',
+  },
+  {
+    key: 'apiKey',
+    label: 'API key',
+    icon: IconKey,
+    placeholder: '••••••••••••',
+    autocomplete: 'current-password',
+    type: 'password',
+  },
+] as const
+
+type Key = (typeof fields)[number]['key']
+
+/** Continue stays off until all three details are typed. */
+const ready = computed(() => fields.every(({ key }) => form.values[key].trim() !== ''))
+const errorOf = (key: Key) => form.field(key).errors[0]?.message
+
+// Once a submit showed errors, they follow the typing.
+watch(
+  () => ({ ...form.values }),
+  () => {
+    if (form.errors.length) void form.validate()
+  },
+)
+
+async function connect() {
+  serverError.value = ''
+  if ((await form.validate()).issues) return
+  const access = {
+    organizationId: form.values.organizationId.trim(),
+    userId: form.values.userId.trim(),
+    apiKey: form.values.apiKey.trim(),
   }
-  if (errors.value.organizationId || errors.value.userId || errors.value.apiKey) return
-
   busy.value = true
   try {
-    await verifyAccess({
-      organizationId: organizationId.value.trim(),
-      userId: userId.value.trim(),
-      apiKey: apiKey.value.trim(),
-    })
-    saveAccess({
-      organizationId: organizationId.value,
-      userId: userId.value,
-      apiKey: apiKey.value,
-    })
+    await verifyAccess(access)
+    saveAccess(access)
     await router.push('/')
-  } catch (err) {
-    failure.value = err instanceof Error ? err.message : 'Could not verify these details.'
+  } catch (error) {
+    serverError.value =
+      error instanceof Error ? error.message : 'Could not reach MConnect. Try again in a moment.'
   } finally {
     busy.value = false
   }
@@ -48,50 +85,63 @@ async function submit() {
 </script>
 
 <template>
-  <div class="flex min-h-full items-center justify-center bg-canvas px-4 py-10">
-    <form
-      class="flex w-full max-w-112 flex-col gap-5 rounded-xl bg-raised p-6"
+  <main class="grid min-h-full place-items-center bg-canvas p-4">
+    <Form
+      :form="form"
+      class="flex w-full max-w-md flex-col gap-5 rounded-2xl bg-raised p-6"
+      aria-labelledby="connect-title"
       novalidate
-      @submit.prevent="submit"
+      @submit.prevent="connect"
     >
-      <BrandMark />
-      <h1 class="text-xl text-white">Connect to MConnect</h1>
+      <div class="flex items-center gap-2 text-sm font-medium text-white">
+        <span
+          class="grid size-6 place-items-center rounded bg-white text-xs font-bold text-canvas"
+          aria-hidden="true"
+        >
+          M
+        </span>
+        MConnect
+      </div>
+
+      <h1 id="connect-title" class="text-lg font-medium text-white">Connect to MConnect</h1>
       <p class="text-sm text-muted">
-        The organization scopes your clients and inbox. The API key grants access. Details stay in
-        this browser.
+        The organization scopes what you see. The API key grants access. Details stay in this
+        browser.
       </p>
 
-      <UiField
-        v-model="organizationId"
-        label="Organization ID"
-        placeholder="modest-human-brands"
-        autocomplete="organization"
-        outlined
-        :error="errors.organizationId"
-      />
-      <UiField
-        v-model="userId"
-        label="User ID"
-        placeholder="Your user id"
-        autocomplete="off"
-        outlined
-        :error="errors.userId"
-      />
-      <UiField
-        v-model="apiKey"
-        label="API key"
-        type="password"
-        placeholder="••••••••••••"
-        autocomplete="off"
-        outlined
-        :error="errors.apiKey"
-      />
+      <div>
+        <div v-for="field in fields" :key="field.key">
+          <label class="flex items-center gap-3 border-b border-white/10 py-4">
+            <span class="flex w-36 shrink-0 items-center gap-2 text-sm text-muted">
+              <component :is="field.icon" class="size-4 opacity-70" aria-hidden="true" />
+              {{ field.label }}
+            </span>
+            <input
+              v-model="form.values[field.key]"
+              :type="'type' in field ? field.type : 'text'"
+              :placeholder="field.placeholder"
+              :autocomplete="field.autocomplete"
+              autocapitalize="off"
+              spellcheck="false"
+              :aria-invalid="!!errorOf(field.key)"
+              class="min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-muted"
+            />
+          </label>
+          <p v-if="errorOf(field.key)" role="alert" class="pt-1.5 text-xs text-alert-500">
+            {{ errorOf(field.key) }}
+          </p>
+        </div>
+      </div>
 
-      <p v-if="failure" class="text-sm text-alert-400" role="alert">{{ failure }}</p>
+      <p v-if="serverError" role="alert" class="text-sm text-alert-500">{{ serverError }}</p>
 
-      <UiButton type="submit" class="w-full" :disabled="busy">
+      <button
+        type="submit"
+        :disabled="busy || !ready"
+        class="h-10 w-full cursor-pointer rounded-md bg-white text-sm font-medium text-canvas disabled:cursor-not-allowed disabled:bg-overlay disabled:text-muted"
+      >
         {{ busy ? 'Checking…' : 'Continue' }}
-      </UiButton>
-    </form>
-  </div>
+      </button>
+    </Form>
+  </main>
 </template>

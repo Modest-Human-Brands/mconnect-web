@@ -13,6 +13,9 @@ function ok(body: unknown) {
   })
 }
 
+/** ofetch hands fetch a Headers instance; compare it as a plain object. */
+const headersOf = (init?: RequestInit) => Object.fromEntries(new Headers(init?.headers))
+
 const expected = { 'x-api-key': 'secret-key', 'x-org-id': 'org-1', 'x-user-id': 'user-1' }
 
 afterEach(() => vi.unstubAllGlobals())
@@ -24,7 +27,7 @@ describe('auth headers', () => {
 
     await fetchMessages()
 
-    expect(fetchSpy.mock.calls[0]?.[1]?.headers).toMatchObject(expected)
+    expect(headersOf(fetchSpy.mock.calls[0]?.[1])).toMatchObject(expected)
   })
 
   it('sends them on contact reads and writes too', async () => {
@@ -37,7 +40,7 @@ describe('auth headers', () => {
     await saveContact({} as Parameters<typeof saveContact>[0])
 
     for (const call of fetchSpy.mock.calls) {
-      expect(call[1]?.headers).toMatchObject(expected)
+      expect(headersOf(call[1])).toMatchObject(expected)
     }
   })
 })
@@ -51,7 +54,7 @@ describe('verifyAccess', () => {
 
     await expect(verifyAccess(entered)).resolves.toBeUndefined()
 
-    expect(fetchSpy.mock.calls[0]?.[1]?.headers).toEqual({
+    expect(headersOf(fetchSpy.mock.calls[0]?.[1])).toEqual({
       'x-api-key': 'typed-key',
       'x-org-id': 'typed-org',
       'x-user-id': 'typed-user',

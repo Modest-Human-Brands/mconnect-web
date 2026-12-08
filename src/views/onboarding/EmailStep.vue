@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from 'vue'
+import { Form, useForm } from 'notform'
+import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 import OnboardingShell from '@/components/onboarding/OnboardingShell.vue'
 import UiButton from '@/components/ui/UiButton.vue'
 import UiField from '@/components/ui/UiField.vue'
+import { imapFormSchema, SECURITY, type Security } from '@/domain/forms'
 import { useAccountsStore } from '@/stores/accounts'
 import IconHash from '~icons/lucide/hash'
 import IconKey from '~icons/lucide/key-round'
@@ -20,28 +22,29 @@ const TABS: { key: Provider; label: string }[] = [
 ]
 
 // The API picks the transport from the port, so the security choice sets a matching default port.
-const SECURITY = ['SSL/TLS', 'STARTTLS'] as const
 const DEFAULT_PORT = {
   imap: { 'SSL/TLS': 993, STARTTLS: 143 },
   smtp: { 'SSL/TLS': 465, STARTTLS: 587 },
 } as const
 
-type Security = (typeof SECURITY)[number]
-
 const router = useRouter()
 const accounts = useAccountsStore()
 
 const tab = ref<Provider>('imap')
-const form = reactive({
-  imapHost: '',
-  imapPort: 993,
-  imapSecurity: 'SSL/TLS' as Security,
-  smtpHost: '',
-  smtpPort: 587,
-  smtpSecurity: 'STARTTLS' as Security,
-  user: '',
-  pass: '',
+const notForm = useForm({
+  schema: imapFormSchema,
+  initialValues: {
+    imapHost: '',
+    imapPort: 993,
+    imapSecurity: 'SSL/TLS',
+    smtpHost: '',
+    smtpPort: 587,
+    smtpSecurity: 'STARTTLS',
+    user: '',
+    pass: '',
+  },
 })
+const form = notForm.values
 
 watch(
   () => form.imapSecurity,
@@ -56,15 +59,15 @@ watch(
   },
 )
 
-const valid = computed(() =>
-  Boolean(form.imapHost.trim() && form.smtpHost.trim() && form.user.trim() && form.pass),
-)
+const valid = computed(() => imapFormSchema.safeParse(form).success)
 
 function asSecurity(value: string | number): Security {
   return value === 'STARTTLS' ? 'STARTTLS' : 'SSL/TLS'
 }
 
 async function submit() {
+  const checked = await notForm.validate()
+  if (checked.issues) return
   const user = form.user.trim()
   const ok = await accounts.addImap({
     fromName: user.split('@')[0] || user,
@@ -106,7 +109,7 @@ async function submit() {
     </div>
 
     <template v-if="tab === 'imap'">
-      <form class="flex flex-col gap-5" @submit.prevent="submit">
+      <Form :form="notForm" class="flex flex-col gap-5" @submit.prevent="submit">
         <section class="flex flex-col gap-1">
           <h2 class="eyebrow pb-1">Incoming mail (IMAP)</h2>
           <UiField
@@ -187,7 +190,7 @@ async function submit() {
             {{ accounts.busy ? 'Testing…' : 'Test and connect' }}
           </UiButton>
         </div>
-      </form>
+      </Form>
     </template>
 
     <template v-else>
