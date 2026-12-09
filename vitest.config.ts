@@ -10,7 +10,6 @@ export default mergeConfig(
       env: {
         VITE_MCONNECT_WEB_SITE_URL: '',
         VITE_MCONNECT_WEB_API_URL: '',
-        VITE_MCONNECT_WEB_USER_ID: '',
       },
       exclude: [...configDefaults.exclude, 'e2e/**'],
       root: fileURLToPath(new URL('./', import.meta.url)),

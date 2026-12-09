@@ -27,7 +27,6 @@ function buildConfig(): RuntimeConfig {
   return {
     apiBaseUrl: import.meta.env.DEV ? undefined : import.meta.env.VITE_MCONNECT_WEB_API_URL,
     siteUrl: import.meta.env.VITE_MCONNECT_WEB_SITE_URL,
-    userId: import.meta.env.DEV ? import.meta.env.VITE_MCONNECT_WEB_USER_ID : undefined,
   }
 }
 
@@ -42,7 +41,7 @@ export function readConfig(
     siteUrl: pickConfig(runtime?.siteUrl, build.siteUrl),
     // Only the details saved on Setup name the organization; there is no configured default.
     organizationId: pickConfig(runtime?.organizationId),
-    userId: pickConfig(runtime?.userId, build.userId),
+    userId: pickConfig(runtime?.userId),
     apiKey: pickConfig(runtime?.apiKey),
   }
 }
