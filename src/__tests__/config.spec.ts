@@ -32,12 +32,8 @@ describe('readConfig', () => {
   })
 })
 describe('apiKey', () => {
-  it('comes from the runtime config written at container start', () => {
-    expect(readConfig({ apiKey: 'runtime-key' }, {}).apiKey).toBe('runtime-key')
-  })
-
-  it('falls back to the build value, and is empty when unset', () => {
-    expect(readConfig(undefined, { apiKey: 'dev-key' }).apiKey).toBe('dev-key')
+  it('comes only from the details saved on Setup, and is empty when unset', () => {
+    expect(readConfig({ apiKey: 'typed-key' }, {}).apiKey).toBe('typed-key')
     expect(readConfig(undefined, {}).apiKey).toBe('')
   })
 })

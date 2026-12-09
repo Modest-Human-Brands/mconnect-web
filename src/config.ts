@@ -5,7 +5,7 @@ export interface RuntimeConfig {
   organizationId?: string
   /** Notion page id of the signed-in team member, attached to outbound emails. */
   userId?: string
-  /** Sent as `x-api-key` on every API request. Injected at container start, never baked into a production bundle. */
+  /** Typed on the Setup screen and sent as `x-api-key`; never set through the environment. */
   apiKey?: string
 }
 
@@ -28,7 +28,6 @@ function buildConfig(): RuntimeConfig {
     apiBaseUrl: import.meta.env.DEV ? undefined : import.meta.env.VITE_MCONNECT_WEB_API_URL,
     siteUrl: import.meta.env.VITE_MCONNECT_WEB_SITE_URL,
     userId: import.meta.env.DEV ? import.meta.env.VITE_MCONNECT_WEB_USER_ID : undefined,
-    apiKey: import.meta.env.DEV ? import.meta.env.VITE_MCONNECT_WEB_API_KEY : undefined,
   }
 }
 
@@ -44,7 +43,7 @@ export function readConfig(
     // Only the details saved on Setup name the organization; there is no configured default.
     organizationId: pickConfig(runtime?.organizationId),
     userId: pickConfig(runtime?.userId, build.userId),
-    apiKey: pickConfig(runtime?.apiKey, build.apiKey),
+    apiKey: pickConfig(runtime?.apiKey),
   }
 }
 

@@ -12,7 +12,6 @@ window.__MCONNECT_CONFIG__ = {
   apiBaseUrl: "$(js_string "${VITE_MCONNECT_WEB_API_URL:-}")",
   siteUrl: "$(js_string "${VITE_MCONNECT_WEB_SITE_URL:-}")",
   userId: "$(js_string "${VITE_MCONNECT_WEB_USER_ID:-}")",
-  apiKey: "$(js_string "${VITE_MCONNECT_WEB_API_KEY:-}")",
 }
 EOF
 

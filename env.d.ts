@@ -6,7 +6,6 @@ interface ImportMetaEnv {
   readonly VITE_MCONNECT_WEB_SITE_URL?: string
   readonly VITE_MCONNECT_WEB_API_URL?: string
   readonly VITE_MCONNECT_WEB_USER_ID?: string
-  readonly VITE_MCONNECT_WEB_API_KEY?: string
 }
 
 interface ImportMeta {
