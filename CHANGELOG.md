@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.0.10
+
+[compare changes](https://github.com/Modest-Human-Brands/mconnect-web/compare/v0.0.9...v0.0.10)
+
+### 💅 Refactors
+
+- Remove ORGANIZATION_ID from configuration and related files ([6022584](https://github.com/Modest-Human-Brands/mconnect-web/commit/6022584))
+- Remove apiKey from configuration and related files ([f021ff9](https://github.com/Modest-Human-Brands/mconnect-web/commit/f021ff9))
+- Remove VITE_MCONNECT_WEB_USER_ID from configuration and related files ([5805243](https://github.com/Modest-Human-Brands/mconnect-web/commit/5805243))
+
+### ❤️ Contributors
+
+- Shirsendu Bairagi ([@shba007](https://github.com/shba007))
+
 ## v0.0.9
 
 [compare changes](https://github.com/Modest-Human-Brands/mconnect-web/compare/v0.0.8...v0.0.9)
