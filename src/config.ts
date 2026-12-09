@@ -1,7 +1,7 @@
 export interface RuntimeConfig {
   apiBaseUrl?: string
   siteUrl?: string
-  /** Notion page id (or slug) of the organization, sent as `x-org-id`. */
+  /** Notion page id of the organization the person signed in to on Setup, sent as `x-org-id`. */
   organizationId?: string
   /** Notion page id of the signed-in team member, attached to outbound emails. */
   userId?: string
@@ -27,7 +27,6 @@ function buildConfig(): RuntimeConfig {
   return {
     apiBaseUrl: import.meta.env.DEV ? undefined : import.meta.env.VITE_MCONNECT_WEB_API_URL,
     siteUrl: import.meta.env.VITE_MCONNECT_WEB_SITE_URL,
-    organizationId: import.meta.env.ORGANIZATION_ID,
     userId: import.meta.env.DEV ? import.meta.env.VITE_MCONNECT_WEB_USER_ID : undefined,
     apiKey: import.meta.env.DEV ? import.meta.env.VITE_MCONNECT_WEB_API_KEY : undefined,
   }
@@ -42,7 +41,8 @@ export function readConfig(
   return {
     apiBaseUrl: pickConfig(runtime?.apiBaseUrl, build.apiBaseUrl),
     siteUrl: pickConfig(runtime?.siteUrl, build.siteUrl),
-    organizationId: pickConfig(runtime?.organizationId, build.organizationId),
+    // Only the details saved on Setup name the organization; there is no configured default.
+    organizationId: pickConfig(runtime?.organizationId),
     userId: pickConfig(runtime?.userId, build.userId),
     apiKey: pickConfig(runtime?.apiKey, build.apiKey),
   }

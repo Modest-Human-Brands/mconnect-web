@@ -10,8 +10,6 @@ import Icons from 'unplugin-icons/vite'
 const env = loadEnv('development', process.cwd(), 'VITE_')
 
 export default defineConfig({
-  // `ORGANIZATION_ID` is shared with the other services, so it carries no VITE_ prefix.
-  envPrefix: ['VITE_', 'ORGANIZATION_ID'],
   staged: {
     '*': 'vp check --fix',
   },

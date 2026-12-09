@@ -28,7 +28,6 @@ Run the MConnect API (`code-connect`, Nitro) first; it listens on port 3001 by d
 | ---------------------------- | --------------------------------------------------------------------------------------------- |
 | `VITE_MCONNECT_WEB_SITE_URL` | Public URL of this app. Docker build arg `SITE_URL`.                                          |
 | `VITE_MCONNECT_WEB_API_URL`  | MConnect API origin. Dev: target of the `/api` proxy. Production: the API origin (`API_URL`). |
-| `ORGANIZATION_ID`            | Notion page ID of the organization, sent as `x-org-id`.                                       |
 | `VITE_MCONNECT_WEB_USER_ID`  | Notion page ID of the acting Organization Member, sent as `x-user-id`.                        |
 | `VITE_MCONNECT_WEB_API_KEY`  | Sent as `x-api-key`. Dev reads it from `.env`; in production set it on the running container. |
 
